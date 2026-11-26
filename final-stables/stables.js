@@ -34,7 +34,7 @@
 //
 //
 //
-// Assignment 1 - Stables.js //
+// Assignment 1 - Stables.js - Completed //
 // These three horse objects are also used in Assignments 2 and 3.
 const horses = [
   {
@@ -83,9 +83,9 @@ const latePaymentMessage = horses[0].name + "'s monthly payment is late. Amount 
 console.log(visitorMessage);
 console.log(latePaymentMessage);
 
-// End of Assignment 1 - Stables.js //
+// End of Assignment 1 - Stables.js - Completed //
 
-// Assignment 2 - Stables.js //
+// Assignment 2 - Stables.js - Completed //
 
 const newHorse = {
   name: "Clover",
@@ -139,13 +139,13 @@ console.log(nickname);
 
 // End of Assignment 2 - Stables.js //
 
-// Assignment 3 - Final - Stables.js //
+// Assignment 3 - Final - Stables.js - Completed //
 
 // Add loop that checks to find out if a certain horse likes a particular treat. If the horse does not like
 // the treat, log out their disatisfaction and check the next horse. Exit the loop when you find
 // the horse that likes the treat.
 
-// Today's treat is carrots 🥕.
+// Today's treat is carrots 🥕, Yay!
 
 horses[0].likesCarrots = false;
 horses[1].likesCarrots = true;
