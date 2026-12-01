@@ -46,7 +46,7 @@ const horses = [
     location: true,
     colour: "Black",
     breed: "Friesian",
-    likesJumping: true
+    doesLikesJumping: true
   },
   {
     name: "Willow",
@@ -57,7 +57,7 @@ const horses = [
     location: false,
     colour: "Chestnut",
     breed: "Belgian",
-    likesJumping: false
+    doesLikesJumping: false
   },
   {
     name: "Starboy",
@@ -68,15 +68,16 @@ const horses = [
     location: true,
     colour: "Dark Grey",
     breed: "Caspian",
-    likesJumping: true
+    doesLikesJumping: true
   }
 ];
 
 const stableName = "Ice bear Stables";
 const visitorMessage = "Welcome to " + stableName + "!";
 
-function getLateRent(horse) {
-  return horse.monthlyRent * 1.2;
+// Pass the late fee as a decimal: 0.2 means 20%.
+function getLateRent(horse, lateFee) {
+  return horse.monthlyRent * (1 + lateFee);
 }
 
 const latePaymentMessage = horses[0].name + "'s monthly payment is late. Amount owing: $" + getLateRent(horses[0]) + ".";
@@ -96,7 +97,7 @@ const newHorse = {
   location: true,
   colour: "Bay",
   breed: "Morgan",
-  likesJumping: false
+  doesLikesJumping: false
 };
 
 horses.push(newHorse);
@@ -108,8 +109,8 @@ horses[3].isHungry = true;
 
 const totalHorseStalls = 20;
 
-function showAvailableStalls() {
-  const availableStalls = totalHorseStalls - horses.length;
+function showAvailableStalls(totalStalls, currentHorses) {
+  const availableStalls = totalStalls - currentHorses.length;
 
   if (availableStalls > 0) {
     console.log("Available stalls: " + availableStalls);
@@ -118,24 +119,23 @@ function showAvailableStalls() {
   }
 }
 
-showAvailableStalls();
+showAvailableStalls(totalHorseStalls, horses);
 
-function showRentOwed(horse, isLate) {
+function showRentOwed(horse, isLate, lateFee) {
   if (isLate) {
-    console.log(horse.name + " owes $" + getLateRent(horse) + " (including late fee).");
+    console.log(horse.name + " owes $" + getLateRent(horse, lateFee) + " (including late fee).");
   } else {
     console.log(horse.name + " owes $" + horse.monthlyRent + ".");
   }
 }
 
-showRentOwed(horses[0], true);
+showRentOwed(horses[0], true, 0.2);
 
 function getNickname(horse) {
   return horse.nickname;
 }
 
-const nickname = getNickname(horses[1]);
-console.log(nickname);
+console.log(getNickname(horses[1]));
 
 // End of Assignment 2 - Stables.js //
 
@@ -152,29 +152,34 @@ horses[1].likesCarrots = true;
 horses[2].likesCarrots = false;
 horses[3].likesCarrots = false;
 
-function offerCarrots(index) {
-  if (horses.length > index) {
-    const horse = horses[index];
-    if (horse.likesCarrots) {
-      console.log(horse.name + " happily takes the carrots.");
-      return true;
-    } else {
-      console.log(horse.name + " turns away from the carrots.");
-      return offerCarrots(index + 1);
-    }
+function offerCarrots(horse) {
+  if (horse.doesLikeCarrots) {
+    console.log(horse.name + " happily takes the carrots.");
+    return true;
   } else {
-    console.log("None of the horses wanted carrots.");
+    console.log(horse.name + " turns away from the carrots.");
     return false;
   }
 }
 
-offerCarrots(0);
+// Stop offering carrots as soon as one horse accepts.
+let hasAcceptedCarrots = false;
+for (let i = 0; i < horses.length; i++) {
+  if (offerCarrots(horses[i])) {
+    hasAcceptedCarrots = true;
+    break;
+  }
+}
+
+if (!hasAcceptedCarrots) {
+  console.log("None of the horses wanted carrots.");
+}
 
 // Create a function references one of your unique horse properties. It should
 // contain a conditional or a loop. Invoke it for each horse.
 
 function showJumpingPreference(horse) {
-  if (horse.likesJumping) {
+  if (horse.doesLikesJumping) {
     console.log(horse.name + " likes jumping.");
   } else {
     console.log(horse.name + " prefers to stay on the ground.");
@@ -190,39 +195,38 @@ showJumpingPreference(horses[3]);
 // log out statement indicating the horses have been moved to spend time in the sun.
 // (The function should be able to move a single horse, or multiple horses, depending on the parameters specified)
 
-// A location of true means inside. A location of false means outside.
+// isInside is true when a horse is inside and false when outside.
 
 function moveHorse(horse, isDark) {
   if (isDark) {
-    if (horse.location) {
-      return;
+    if (!horse.isInside) {
+      horse.isInside = true;
+      console.log(horse.name + " comes inside for the night.");
     }
-    horse.location = true;
-    console.log(horse.name + " comes inside for the night.");
-  } else if (horse.location) {
-    horse.location = false;
+  } else if (horse.isInside) {
+    horse.isInside = false;
     console.log(horse.name + " goes outside to spend time in the sun.");
   }
 }
 
-function moveHorses(selectedHorses, isDark, index) {
-  if (selectedHorses.length > index) {
-    moveHorse(selectedHorses[index], isDark);
-    moveHorses(selectedHorses, isDark, index + 1);
+// Pass an array containing one horse or several horses.
+function moveHorses(selectedHorses, isDark) {
+  for (let i = 0; i < selectedHorses.length; i++) {
+    moveHorse(selectedHorses[i], isDark);
   }
 }
 
-moveHorses([horses[0], horses[2]], false, 0);
+moveHorses([horses[0], horses[2]], false);
 
 // Food! Create and invoke a function that feeds your horses. If the horse is outside, it
 // should call them in, and then all horses should be fed a treat. Log the activity of
 // the horses.
 
 function feedHorse(horse) {
-  if (horse.location) {
+  if (horse.isInside) {
     console.log(horse.name + " is ready for a treat inside.");
   } else {
-    horse.location = true;
+    horse.isInside = true;
     console.log(horse.name + " comes inside for a treat.");
   }
 
@@ -234,6 +238,7 @@ feedHorse(horses[0]);
 feedHorse(horses[1]);
 feedHorse(horses[2]);
 feedHorse(horses[3]);
+
 
 // Bedtime! Update the function that lets your horses outside so that it also calls them
 // in if it is getting dark. Only the horses that moved should log out a message. Invoke the function.
@@ -248,11 +253,7 @@ moveHorses(horses, true, 0);
 
 function addMoveMethod(horse) {
   function switchLocation() {
-    if (horse.location) {
-      horse.location = false;
-    } else {
-      horse.location = true;
-    }
+    this.isInside = !this.isInside;
   }
 
   horse.switchLocation = switchLocation;
@@ -265,4 +266,4 @@ addMoveMethod(horses[3]);
 
 // Example: horses[0].switchLocation() moves Thunder to the opposite location.
 
-// End of Assignment 3 - Stables.js //
+// End of Assignment 3 - Stables.js - Updated on Dec. 1st 2026 //
